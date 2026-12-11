@@ -27,7 +27,7 @@
             --glass-border: rgba(255, 255, 255, 0.88);
             --glass-edge: rgba(0, 0, 0, 0.06);
             --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(255, 255, 255, 0.35);
-            --glass-shadow: 0 8px 26px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+            --glass-shadow: 0 3px 12px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
             --dock-shadow: 0 16px 40px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.07);
 
             /* Lente Liquid Glass iOS (borde prismático + centro cristalino) */
@@ -77,7 +77,7 @@
             --glass-border: rgba(255, 255, 255, 0.16);
             --glass-edge: rgba(255, 255, 255, 0.08);
             --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
-            --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
+            --glass-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
             --dock-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
 
             --lens-bg: radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0.01) 72%, rgba(255, 255, 255, 0.14) 100%);
@@ -133,7 +133,7 @@
                 radial-gradient(circle at 88% 18%, var(--mesh-2) 0%, transparent 45%),
                 radial-gradient(circle at 50% 92%, var(--mesh-3) 0%, transparent 50%),
                 var(--bg-base);
-            transition: background 0.35s ease; transform: translateZ(0);
+            transform: translateZ(0); contain: strict;
         }
 
         /* PANTALLA DE ACCESO FAMILIAR LIQUID GLASS */
@@ -170,15 +170,12 @@
         .app-shell { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 
         header {
-            background: var(--glass-bg);
-            backdrop-filter: blur(12px) saturate(165%); -webkit-backdrop-filter: blur(12px) saturate(165%);
+            background: var(--glass-strong);
             border-bottom: 1px solid var(--glass-edge); box-shadow: var(--glass-inset);
-            padding: 12px 16px 10px 16px; padding-top: max(12px, env(safe-area-inset-top));
-            flex-shrink: 0; z-index: 20; transition: padding 0.22s ease;
+            padding: 11px 16px 10px 16px; padding-top: max(11px, env(safe-area-inset-top));
+            flex-shrink: 0; z-index: 20;
+            contain: layout style;
         }
-        header.compact { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: 8px; }
-        header.compact .header-title { font-size: 1.15rem; }
-        header.compact .status-row { display: none; }
 
         .header-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
         .header-title { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.6px; margin: 0; line-height: 1.15; transition: font-size 0.2s ease; }
@@ -237,7 +234,7 @@
         .hero-bar { position: relative; z-index: 1; width: 100%; height: 6px; background: rgba(255,255,255,0.24); border-radius: 4px; overflow: hidden; margin-top: 11px; }
         .hero-bar-fill { height: 100%; border-radius: 4px; transition: width 0.3s ease; }
 
-        .swipe-wrap { position: relative; border-radius: 20px; margin-bottom: 10px; overflow: hidden; transition: max-height 0.25s ease, margin 0.25s ease, opacity 0.22s ease; }
+        .swipe-wrap { position: relative; border-radius: 20px; margin-bottom: 10px; overflow: hidden; content-visibility: auto; contain-intrinsic-size: auto 136px; transition: opacity 0.18s ease, transform 0.18s ease; }
         .swipe-wrap.removing { opacity: 0; transform: scale(0.95); }
         .swipe-bg { position: absolute; inset: 0; border-radius: 20px; display: flex; justify-content: space-between; align-items: center; padding: 0 22px; pointer-events: none; }
         .swipe-bg-left, .swipe-bg-right { display: flex; align-items: center; gap: 6px; color: #FFFFFF; font-weight: 800; font-size: 0.84rem; opacity: 0; transition: opacity 0.15s ease; }
@@ -247,7 +244,7 @@
         .swipe-bg.dir-right .swipe-bg-left { opacity: 1; }
 
         .card { position: relative; z-index: 2; background: var(--glass-bg); border-radius: 20px; padding: 14px 15px; border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow), var(--glass-inset); touch-action: pan-y; contain: layout style; }
-        .card.standalone { margin-bottom: 10px; }
+        .card.standalone { margin-bottom: 10px; content-visibility: auto; contain-intrinsic-size: auto 136px; }
         .card.in-cart-card { background: var(--incart-card-bg); border: 1px solid var(--incart-border); }
 
         .item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
@@ -318,8 +315,8 @@
             pointer-events: auto;
             width: 100%; max-width: 490px;
             background: var(--glass-dock);
-            backdrop-filter: blur(12px) saturate(165%);
-            -webkit-backdrop-filter: blur(12px) saturate(165%);
+            backdrop-filter: blur(8px) saturate(155%);
+            -webkit-backdrop-filter: blur(8px) saturate(155%);
             border: 1px solid var(--glass-border);
             box-shadow: var(--dock-shadow), var(--glass-inset);
             border-radius: 32px;
@@ -344,7 +341,7 @@
             transform: translate3d(0, 0, 0);
             backface-visibility: hidden;
             overflow: hidden;
-            transition: transform 0.36s cubic-bezier(0.22, 1.18, 0.36, 1);
+            
         }
         .dock-lens::before {
             content: '';
@@ -806,7 +803,7 @@
 
 <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbzyaKgzvM-2X9o1oVEKV-KTu_prIa7aPi4zxfXjvYp0un2HKJ06oPqX0NK0oyRF1btY1Q/exec';
-    const STORAGE_KEY = 'compras_hogar_liquid_v9';
+    const STORAGE_KEY = 'compras_hogar_liquid_v10';
     const AUTH_KEY_STORAGE = 'compras_hogar_family_key';
     const TAB_ORDER = ['despensa', 'super', 'gasto', 'asesor', 'boletas'];
 
@@ -1193,6 +1190,8 @@
     let dockHoverTab = null;
     let cachedDockGeo = null;
     let cachedNavItems = [];
+    let currentLensX = 0;
+    let activeLensAnim = null;
 
     function measureDockGeometry() {
         const rect = dockNav.getBoundingClientRect();
@@ -1221,19 +1220,53 @@
         }
     }
 
+    /* Animación GPU pura con rebote elástico de extremo a extremo (0 JS por frame) */
     function positionDockLens(tab, animate = true) {
         const idx = Math.max(0, TAB_ORDER.indexOf(tab));
         const { pad, slotW } = getDockGeometry();
         const targetX = pad + idx * slotW;
-        if (!animate) {
-            dockLens.style.transition = 'none';
-            dockLens.style.transform = `translate3d(${targetX.toFixed(1)}px, 0, 0)`;
-            void dockLens.offsetWidth;
-            dockLens.style.transition = '';
-        } else {
-            dockLens.style.transform = `translate3d(${targetX.toFixed(1)}px, 0, 0)`;
+        const fromX = currentLensX;
+        const dist = targetX - fromX;
+
+        if (activeLensAnim) {
+            try { activeLensAnim.cancel(); } catch (_) {}
+            activeLensAnim = null;
         }
+
+        currentLensX = targetX;
         setActiveNavVisual(tab);
+
+        if (!animate || Math.abs(dist) < 2) {
+            dockLens.style.transform = `translate3d(${targetX.toFixed(1)}px, 0, 0) scale(1, 1)`;
+            return;
+        }
+
+        const dir = Math.sign(dist);
+        const absDist = Math.abs(dist);
+        const midX = fromX + dist * 0.52;
+        const overshoot = Math.min(11, Math.max(4, absDist * 0.055));
+        const overX = targetX + dir * overshoot;
+        const backX = targetX - dir * (overshoot * 0.28);
+        const stretchX = Math.min(1.28, 1.09 + absDist / 520);
+        const stretchY = Math.max(0.87, 0.96 - absDist / 2600);
+        const duration = Math.min(460, Math.max(300, 260 + absDist * 0.45));
+
+        activeLensAnim = dockLens.animate([
+            { transform: `translate3d(${fromX.toFixed(1)}px, 0, 0) scale(1, 1)` },
+            { transform: `translate3d(${midX.toFixed(1)}px, 0, 0) scale(${stretchX.toFixed(3)}, ${stretchY.toFixed(3)})`, offset: 0.42 },
+            { transform: `translate3d(${overX.toFixed(1)}px, 0, 0) scale(0.95, 1.06)`, offset: 0.72 },
+            { transform: `translate3d(${backX.toFixed(1)}px, 0, 0) scale(1.02, 0.99)`, offset: 0.88 },
+            { transform: `translate3d(${targetX.toFixed(1)}px, 0, 0) scale(1, 1)` }
+        ], {
+            duration,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            fill: 'forwards'
+        });
+
+        activeLensAnim.onfinish = () => {
+            dockLens.style.transform = `translate3d(${targetX.toFixed(1)}px, 0, 0) scale(1, 1)`;
+            if (activeLensAnim) { activeLensAnim.cancel(); activeLensAnim = null; }
+        };
     }
 
     function setupLiquidDock() {
@@ -1254,6 +1287,7 @@
             if (!dockPointerDown) return;
             if (!dockDragging && Math.abs(e.clientX - dockStartX) > 10) {
                 dockDragging = true;
+                if (activeLensAnim) { try { activeLensAnim.cancel(); } catch (_) {} activeLensAnim = null; }
                 dockLens.classList.add('dragging');
                 haptic(8);
             }
@@ -1262,6 +1296,7 @@
             const geo = getDockGeometry();
             const rawX = e.clientX - geo.left - geo.slotW / 2;
             const clampedX = Math.max(geo.pad, Math.min(geo.width - geo.pad - geo.slotW, rawX));
+            currentLensX = clampedX;
             dockLens.style.transform = `translate3d(${clampedX.toFixed(1)}px, 0, 0) scale(1.08, 1.1)`;
 
             const idx = Math.max(0, Math.min(TAB_ORDER.length - 1, Math.floor((e.clientX - geo.left - geo.pad) / geo.slotW)));
@@ -1320,8 +1355,7 @@
         };
         document.getElementById('headerTitle').innerText = titles[tab] || 'Compras Hogar';
         document.getElementById('searchRow').style.display = (tab === 'despensa' || tab === 'super' || tab === 'asesor') ? 'flex' : 'none';
-        const activePanel = document.getElementById('panel-' + tab);
-        document.getElementById('appHeader').classList.toggle('compact', activePanel ? activePanel.scrollTop > 32 : false);
+        
         renderChips();
 
         // 2. Solo renderiza si esa pestaña tuvo cambios pendientes (y sin bloquear el inicio del vuelo del cristal)
@@ -2654,25 +2688,9 @@
         lastRenderedSig = getStateSignature();
     }
 
-    const headerEl = document.getElementById('appHeader');
     let ptrStartY = 0;
-    let scrollTicking = false;
-    let isHeaderCompact = false;
 
     document.querySelectorAll('.tab-panel').forEach(panel => {
-        panel.addEventListener('scroll', () => {
-            if (!panel.classList.contains('active') || scrollTicking) return;
-            scrollTicking = true;
-            requestAnimationFrame(() => {
-                const shouldCompact = panel.scrollTop > 32;
-                if (shouldCompact !== isHeaderCompact) {
-                    isHeaderCompact = shouldCompact;
-                    headerEl.classList.toggle('compact', shouldCompact);
-                }
-                scrollTicking = false;
-            });
-        }, { passive: true });
-
         panel.addEventListener('touchstart', e => {
             if (panel.scrollTop <= 0) ptrStartY = e.touches[0].clientY;
             else ptrStartY = 0;
