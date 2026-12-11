@@ -133,7 +133,7 @@
                 radial-gradient(circle at 88% 18%, var(--mesh-2) 0%, transparent 45%),
                 radial-gradient(circle at 50% 92%, var(--mesh-3) 0%, transparent 50%),
                 var(--bg-base);
-            transition: background 0.55s ease;
+            transition: background 0.35s ease; transform: translateZ(0);
         }
 
         /* PANTALLA DE ACCESO FAMILIAR LIQUID GLASS */
@@ -212,7 +212,7 @@
         .ptr-pill.visible { height: 38px; opacity: 1; }
         .ptr-badge { background: var(--glass-strong); border: 1px solid var(--glass-border); padding: 5px 14px; border-radius: 18px; font-size: 0.74rem; font-weight: 700; color: var(--accent); box-shadow: var(--glass-shadow); }
 
-        .main-scroll { flex: 1; overflow-y: auto; padding: 10px 16px 124px 16px; -webkit-overflow-scrolling: touch; }
+        .main-scroll { flex: 1; overflow-y: auto; padding: 10px 16px 124px 16px; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; transform: translateZ(0); }
         .view-fade { animation: viewFade 0.24s ease; }
         @keyframes viewFade { from { opacity: 0.45; } to { opacity: 1; } }
 
@@ -239,7 +239,7 @@
         .swipe-bg.dir-right { background: linear-gradient(90deg, #34C759 0%, transparent 65%); }
         .swipe-bg.dir-right .swipe-bg-left { opacity: 1; }
 
-        .card { position: relative; z-index: 2; background: var(--glass-bg); backdrop-filter: blur(22px) saturate(185%); -webkit-backdrop-filter: blur(22px) saturate(185%); border-radius: 20px; padding: 14px 15px; border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow), var(--glass-inset); touch-action: pan-y; will-change: transform; }
+        .card { position: relative; z-index: 2; background: var(--glass-bg); border-radius: 20px; padding: 14px 15px; border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow), var(--glass-inset); touch-action: pan-y; contain: layout style; }
         .card.standalone { margin-bottom: 10px; }
         .card.in-cart-card { background: var(--incart-card-bg); border: 1px solid var(--incart-border); }
 
@@ -297,21 +297,22 @@
         .mini-stat-val { font-size: 1.12rem; font-weight: 800; margin-top: 3px; }
 
         /* ==============================================================
-           DOCK LIQUID GLASS iOS (EFECTO LUPA + RESORTE FÍSICO SUAVE)
+           DOCK LIQUID GLASS iOS (60FPS GPU COMPOSITED - CERO LAG)
            ============================================================== */
         .dock-wrap {
             position: fixed;
             bottom: max(14px, env(safe-area-inset-bottom));
             left: 12px; right: 12px; z-index: 30;
             display: flex; justify-content: center; pointer-events: none;
+            transform: translateZ(0);
         }
         .bottom-nav {
             position: relative;
             pointer-events: auto;
             width: 100%; max-width: 490px;
             background: var(--glass-dock);
-            backdrop-filter: blur(36px) saturate(210%);
-            -webkit-backdrop-filter: blur(36px) saturate(210%);
+            backdrop-filter: blur(18px) saturate(180%);
+            -webkit-backdrop-filter: blur(18px) saturate(180%);
             border: 1px solid var(--glass-border);
             box-shadow: var(--dock-shadow), var(--glass-inset);
             border-radius: 32px;
@@ -320,6 +321,7 @@
             touch-action: none;
             user-select: none;
             -webkit-user-select: none;
+            contain: layout paint;
         }
 
         .dock-lens {
@@ -327,13 +329,15 @@
             top: 4px; bottom: 4px; left: 0;
             border-radius: 27px;
             background: var(--lens-bg);
-            backdrop-filter: saturate(185%) contrast(1.06) brightness(1.04);
-            -webkit-backdrop-filter: saturate(185%) contrast(1.06) brightness(1.04);
+            backdrop-filter: saturate(145%) brightness(1.03);
+            -webkit-backdrop-filter: saturate(145%) brightness(1.03);
             border: 1.3px solid var(--lens-border);
             box-shadow: var(--lens-shadow);
             z-index: 4;
             pointer-events: none;
-            will-change: transform, width;
+            will-change: transform;
+            transform: translate3d(0, 0, 0);
+            backface-visibility: hidden;
             overflow: hidden;
         }
         .dock-lens::before {
@@ -410,6 +414,55 @@
 
         #scannerRegion { width: 100%; border-radius: 16px; overflow: hidden; background: #000; min-height: 240px; }
 
+
+        /* DETALLE DESPLEGABLE DE BOLETA EN GASTO MENSUAL */
+        .gasto-card-header { cursor: pointer; }
+        .gasto-chevron { display: inline-block; transition: transform 0.22s ease; font-size: 0.78rem; color: var(--text-secondary); margin-left: 4px; }
+        .gasto-chevron.open { transform: rotate(180deg); color: var(--accent); }
+        .gasto-detail-box {
+            margin-top: 10px; padding-top: 10px;
+            border-top: 0.5px dashed var(--separator);
+            animation: viewFade 0.2s ease;
+        }
+        .gasto-detail-row {
+            display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+            padding: 5px 0; font-size: 0.8rem; border-bottom: 0.5px solid var(--separator);
+        }
+        .gasto-detail-row:last-child { border-bottom: none; }
+        .gasto-detail-name { font-weight: 600; color: var(--text-primary); }
+        .gasto-detail-meta { font-size: 0.72rem; color: var(--text-secondary); }
+        .gasto-detail-price { font-weight: 700; color: var(--text-primary); white-space: nowrap; }
+
+        /* DIÁLOGO DE CONFIRMACIÓN ESTILO iOS (SEGURO DE BORRADO) */
+        .confirm-overlay {
+            position: fixed; inset: 0; z-index: 95;
+            background: rgba(10, 15, 28, 0.45);
+            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+            display: flex; align-items: center; justify-content: center; padding: 24px;
+            opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+        }
+        .confirm-overlay.open { opacity: 1; pointer-events: auto; }
+        .confirm-box {
+            width: 100%; max-width: 310px;
+            background: var(--glass-strong);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 20px 48px rgba(0,0,0,0.28), var(--glass-inset);
+            border-radius: 22px; overflow: hidden; text-align: center;
+            transform: scale(0.94); transition: transform 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+        }
+        .confirm-overlay.open .confirm-box { transform: scale(1); }
+        .confirm-body { padding: 20px 18px 16px 18px; }
+        .confirm-title { font-size: 1.02rem; font-weight: 800; margin: 0 0 6px 0; }
+        .confirm-desc { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.35; margin: 0; }
+        .confirm-actions { display: grid; grid-template-columns: 1fr 1fr; border-top: 0.5px solid var(--separator); }
+        .confirm-btn {
+            border: none; background: transparent; padding: 13px 8px;
+            font-size: 0.92rem; font-weight: 600; color: var(--accent); cursor: pointer;
+        }
+        .confirm-btn:first-child { border-right: 0.5px solid var(--separator); }
+        .confirm-btn.danger { color: var(--bad-txt); font-weight: 800; }
+        .confirm-btn:active { background: var(--bg-input); }
+
         .toast { position: fixed; bottom: calc(96px + env(safe-area-inset-bottom)); left: 50%; transform: translate(-50%, 16px); opacity: 0; pointer-events: none; background: rgba(20, 22, 28, 0.9); color: #FFFFFF; backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); border: 1px solid rgba(255,255,255,0.16); padding: 10px 16px; border-radius: 26px; font-size: 0.82rem; font-weight: 600; z-index: 80; display: flex; align-items: center; gap: 12px; max-width: 92vw; box-shadow: 0 10px 28px rgba(0,0,0,0.34); transition: transform 0.26s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s ease; }
         .toast.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
         .toast-undo { background: #FFCC00; color: #111827; border: none; border-radius: 14px; padding: 4px 11px; font-size: 0.75rem; font-weight: 800; cursor: pointer; }
@@ -442,6 +495,20 @@
 
         <button class="btn-primary-full" id="authSubmitBtn" onclick="submitAuth()">Entrar</button>
         <div class="auth-err" id="authErr"></div>
+    </div>
+</div>
+
+<!-- SEGURO DE ELIMINACIÓN ESTILO iOS -->
+<div class="confirm-overlay" id="confirmModal" onclick="if(event.target===this)closeConfirmModal(false)">
+    <div class="confirm-box">
+        <div class="confirm-body">
+            <h4 class="confirm-title" id="confirmTitle">¿Eliminar boleta?</h4>
+            <p class="confirm-desc" id="confirmDesc">Esta acción quitará el registro de tus gastos del mes.</p>
+        </div>
+        <div class="confirm-actions">
+            <button type="button" class="confirm-btn" onclick="closeConfirmModal(false)">Cancelar</button>
+            <button type="button" class="confirm-btn danger" id="confirmOkBtn" onclick="closeConfirmModal(true)">Eliminar</button>
+        </div>
     </div>
 </div>
 
@@ -725,7 +792,7 @@
 
 <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbzyaKgzvM-2X9o1oVEKV-KTu_prIa7aPi4zxfXjvYp0un2HKJ06oPqX0NK0oyRF1btY1Q/exec';
-    const STORAGE_KEY = 'compras_hogar_liquid_v6';
+    const STORAGE_KEY = 'compras_hogar_liquid_v8';
     const AUTH_KEY_STORAGE = 'compras_hogar_family_key';
     const TAB_ORDER = ['despensa', 'super', 'gasto', 'asesor', 'boletas'];
 
@@ -752,6 +819,7 @@
         chip: 'Todos',
         user: localStorage.getItem('compras_hogar_user') || 'Carlos',
         cartExpanded: true,
+        expandedGastos: {},
         inventario: [],
         lista: [],
         gastos: [],
@@ -1100,7 +1168,7 @@
     }
 
     /* ==============================================================
-       MOTOR FÍSICO LIQUID GLASS iOS (RESORTE SUAVE + LUPA REAL EN VIVO)
+       MOTOR FÍSICO LIQUID GLASS iOS (60FPS SIN REFLOWS EN CADA FRAME)
        ============================================================== */
     const dockNav = document.getElementById('bottomNav');
     const dockLens = document.getElementById('dockLens');
@@ -1111,38 +1179,56 @@
     let dockPressedTab = null;
     let dockHoverTab = null;
 
+    let cachedDockGeo = null;
+    let cachedNavItems = [];
     let lensPos = 0;
     let lensTarget = 0;
     let lensVel = 0;
     let lensRafId = null;
     let lensLastTime = 0;
 
-    function getDockGeometry() {
+    function measureDockGeometry() {
         const rect = dockNav.getBoundingClientRect();
         const pad = 5;
-        const innerW = rect.width - pad * 2;
+        const innerW = Math.max(250, rect.width - pad * 2);
         const slotW = innerW / TAB_ORDER.length;
-        return { rect, pad, innerW, slotW };
+        cachedDockGeo = { left: rect.left, width: rect.width, pad, innerW, slotW };
+        dockLens.style.width = `${slotW}px`;
+        if (!cachedNavItems.length) {
+            cachedNavItems = TAB_ORDER.map(tab => {
+                const btn = document.getElementById('nav-' + tab);
+                return { btn, content: btn ? btn.querySelector('.nav-content') : null, isMag: false };
+            });
+        }
+        return cachedDockGeo;
+    }
+
+    function getDockGeometry() {
+        return cachedDockGeo || measureDockGeometry();
     }
 
     function updateMagnifierWave(currentX, slotW, pad) {
-        const lensCenter = currentX + slotW / 2;
-        TAB_ORDER.forEach((tab, idx) => {
-            const btn = document.getElementById('nav-' + tab);
-            if (!btn) return;
-            const content = btn.querySelector('.nav-content');
+        const lensCenter = currentX + slotW * 0.5;
+        const invRange = 1 / (slotW * 0.92);
+        for (let idx = 0; idx < cachedNavItems.length; idx++) {
+            const item = cachedNavItems[idx];
+            if (!item || !item.btn) continue;
             const btnCenter = pad + (idx + 0.5) * slotW;
             const dist = Math.abs(lensCenter - btnCenter);
-            const rawProx = Math.max(0, 1 - dist / (slotW * 0.92));
+            const rawProx = Math.max(0, 1 - dist * invRange);
             const p = rawProx * rawProx * (3 - 2 * rawProx);
 
-            const scale = 1 + p * 0.17;
-            const liftY = -p * 1.4;
-            if (content) {
-                content.style.transform = `translate3d(0, ${liftY.toFixed(2)}px, 0) scale(${scale.toFixed(3)})`;
+            const scale = 1 + p * 0.15;
+            const liftY = -p * 1.2;
+            if (item.content) {
+                item.content.style.transform = `translate3d(0, ${liftY.toFixed(2)}px, 0) scale(${scale.toFixed(3)})`;
             }
-            btn.classList.toggle('magnified', p > 0.52);
-        });
+            const shouldMag = p > 0.52;
+            if (item.isMag !== shouldMag) {
+                item.isMag = shouldMag;
+                item.btn.classList.toggle('magnified', shouldMag);
+            }
+        }
     }
 
     function runSpringFrame(ts) {
@@ -1151,11 +1237,10 @@
         lensLastTime = ts;
 
         const { pad, slotW } = getDockGeometry();
-        dockLens.style.width = `${slotW}px`;
 
         if (dockDragging) {
-            const sx = 1.09 + Math.min(0.14, Math.abs(lensVel) * 0.01);
-            const sy = 1.12 - Math.min(0.06, Math.abs(lensVel) * 0.004);
+            const sx = 1.08 + Math.min(0.13, Math.abs(lensVel) * 0.009);
+            const sy = 1.11 - Math.min(0.05, Math.abs(lensVel) * 0.004);
             dockLens.style.transform = `translate3d(${lensPos.toFixed(2)}px, 0, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
             updateMagnifierWave(lensPos, slotW, pad);
             lensVel *= 0.82;
@@ -1163,15 +1248,15 @@
             return;
         }
 
-        const stiffness = 0.072;
-        const damping = 0.74;
+        const stiffness = 0.088;
+        const damping = 0.76;
         const force = (lensTarget - lensPos) * stiffness;
         lensVel = (lensVel + force * dt) * Math.pow(damping, dt);
         lensPos += lensVel * dt;
 
         const speed = Math.abs(lensVel);
-        const sx = 1 + Math.min(0.22, speed * 0.011);
-        const sy = 1 - Math.min(0.08, speed * 0.004);
+        const sx = 1 + Math.min(0.2, speed * 0.01);
+        const sy = 1 - Math.min(0.07, speed * 0.004);
 
         dockLens.style.transform = `translate3d(${lensPos.toFixed(2)}px, 0, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
         updateMagnifierWave(lensPos, slotW, pad);
@@ -1199,7 +1284,6 @@
         const idx = Math.max(0, TAB_ORDER.indexOf(tab));
         const { pad, slotW } = getDockGeometry();
         lensTarget = pad + idx * slotW;
-        dockLens.style.width = `${slotW}px`;
 
         if (!animate) {
             if (lensRafId) { cancelAnimationFrame(lensRafId); lensRafId = null; }
@@ -1220,6 +1304,7 @@
             dockDragging = false;
             dockStartX = e.clientX;
             dockLastX = e.clientX;
+            measureDockGeometry();
             dockPressedTab = btn.dataset.tab;
             dockHoverTab = dockPressedTab;
             dockNav.setPointerCapture(e.pointerId);
@@ -1235,7 +1320,7 @@
             }
             if (!dockDragging) return;
 
-            const { rect, pad, slotW } = getDockGeometry();
+            const geo = getDockGeometry(); const rect = { left: geo.left, width: geo.width }; const pad = geo.pad; const slotW = geo.slotW;
             lensVel = Math.max(-28, Math.min(28, e.clientX - dockLastX));
             dockLastX = e.clientX;
 
@@ -1268,7 +1353,7 @@
 
         dockNav.addEventListener('pointerup', endDockPointer);
         dockNav.addEventListener('pointercancel', endDockPointer);
-        window.addEventListener('resize', () => positionDockLens(state.tab, false));
+        window.addEventListener('resize', () => { measureDockGeometry(); positionDockLens(state.tab, false); });
     }
 
     function switchTab(tab, animate = true) {
@@ -1430,8 +1515,83 @@
         else finalizeRemoval();
     }
 
-    function removeGastoWithUndo(gIdx) {
-        haptic(18);
+    /* --- SEGURO DE CONFIRMACIÓN ESTILO iOS --- */
+    let _confirmResolver = null;
+    function askConfirm(title, desc, okLabel = 'Eliminar') {
+        document.getElementById('confirmTitle').innerText = title;
+        document.getElementById('confirmDesc').innerText = desc;
+        document.getElementById('confirmOkBtn').innerText = okLabel;
+        document.getElementById('confirmModal').classList.add('open');
+        return new Promise(resolve => { _confirmResolver = resolve; });
+    }
+    function closeConfirmModal(answer) {
+        document.getElementById('confirmModal').classList.remove('open');
+        if (_confirmResolver) {
+            const fn = _confirmResolver;
+            _confirmResolver = null;
+            fn(Boolean(answer));
+        }
+    }
+
+    function toggleGastoDetail(gIdx) {
+        haptic(8);
+        state.expandedGastos[gIdx] = !state.expandedGastos[gIdx];
+        renderCurrentTab(false);
+    }
+
+    function getGastoItemsDetail(c) {
+        // 1. Si viene Detalle_JSON guardado directamente en Gasto_Mensual
+        if (c.Detalle_JSON) {
+            try {
+                const parsed = typeof c.Detalle_JSON === 'string' ? JSON.parse(c.Detalle_JSON) : c.Detalle_JSON;
+                if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+            } catch (e) {}
+        }
+        // 2. Buscar en Historial_Precios por ID_Compra o por Fecha + Supermercado + suma coincidente
+        const cId = String(c.ID_Compra || '').trim();
+        if (cId) {
+            const byId = state.historial.filter(h => String(h.ID_Compra || '').trim() === cId);
+            if (byId.length > 0) {
+                return byId.map(h => ({
+                    producto: h.Producto || 'Producto',
+                    marca: h.Marca || '',
+                    formato: h.Formato_Texto || '',
+                    cantidad: Number(h.Cantidad) || 1,
+                    precioUnit: Number(h.Precio_Unitario) || 0,
+                    subtotal: Number(h.Total_Pagado) || ((Number(h.Cantidad) || 1) * (Number(h.Precio_Unitario) || 0))
+                }));
+            }
+        }
+        const cFecha = String(c.Fecha || '').slice(0, 10);
+        const cSuper = String(c.Supermercado || '').toLowerCase().trim();
+        const byDate = state.historial.filter(h =>
+            String(h.Fecha || '').slice(0, 10) === cFecha &&
+            (!cSuper || String(h.Supermercado || '').toLowerCase().trim() === cSuper)
+        );
+        if (byDate.length > 0) {
+            return byDate.map(h => ({
+                producto: h.Producto || 'Producto',
+                marca: h.Marca || '',
+                formato: h.Formato_Texto || '',
+                cantidad: Number(h.Cantidad) || 1,
+                precioUnit: Number(h.Precio_Unitario) || 0,
+                subtotal: Number(h.Total_Pagado) || ((Number(h.Cantidad) || 1) * (Number(h.Precio_Unitario) || 0))
+            }));
+        }
+        return [];
+    }
+
+    async function removeGastoWithUndo(gIdx) {
+        haptic(14);
+        if (gIdx < 0 || gIdx >= state.gastos.length) return;
+        const target = state.gastos[gIdx];
+        const ok = await askConfirm(
+            '¿Seguro que quieres eliminar?',
+            `Se eliminará la boleta de ${target.Supermercado || 'Compra'} por ${fmtMoney(target.Total_Pagado)} (${String(target.Fecha).slice(0, 10)}).`
+        );
+        if (!ok) return;
+
+        haptic(20);
         flushPendingDelete();
         if (gIdx < 0 || gIdx >= state.gastos.length) return;
         const wrapEl = document.getElementById('gasto-wrap-' + gIdx);
@@ -2144,13 +2304,35 @@
             }
         });
 
+        const detallesCompra = inCartItems.map(item => {
+            const cant = Number(item.Cantidad_Carro) || 1;
+            const precio = Number(item.Precio_Carro_Unit) || Number(item.Precio_Ref_Unit) || 0;
+            return {
+                producto: item.Producto || '',
+                marca: item.Marca || '',
+                formato: item.Formato_Texto || '',
+                cantidad: cant,
+                precioUnit: precio,
+                subtotal: cant * precio
+            };
+        });
+
         state.lista = state.lista.filter(i => !(i.En_Carro === true || String(i.En_Carro).toUpperCase() === 'TRUE'));
         if (totalCompra > 0) {
             state.gastos.unshift({
                 ID_Compra: idCompra,
                 Fecha: hoy, Mes: mes,
                 Supermercado: supermercado, Tipo_Compra: tipoCompra,
-                Total_Pagado: totalCompra, Boleta_Num: boletaNum, Origen: 'App en Vivo'
+                Total_Pagado: totalCompra, Boleta_Num: boletaNum, Origen: 'App en Vivo',
+                Detalle_JSON: JSON.stringify(detallesCompra)
+            });
+            detallesCompra.forEach(d => {
+                state.historial.push({
+                    Fecha: hoy, Mes: mes, Producto: d.producto, Marca: d.marca,
+                    Formato_Texto: d.formato, Supermercado: supermercado,
+                    Cantidad: d.cantidad, Precio_Unitario: d.precioUnit, Total_Pagado: d.subtotal,
+                    ID_Compra: idCompra
+                });
             });
         }
 
@@ -2400,8 +2582,11 @@
                         <div class="mini-stat"><div class="mini-stat-label">Gasto Hormiga (${pctHormiga}%)</div><div class="mini-stat-val">${fmtMoney(totalHormigaTipo)}</div></div>
                     </div>
                 </div>
-                <div class="section-label"><span>Historial del mes</span><span class="gesture-hint">Desliza ← o toca 🗑️ para borrar</span></div>
-                ${comprasConIdx.map(({ g: c, origIdx }) => `
+                <div class="section-label"><span>Historial del mes</span><span class="gesture-hint">Toca una boleta para ver el detalle</span></div>
+                ${comprasConIdx.map(({ g: c, origIdx }) => {
+                    const isOpen = Boolean(state.expandedGastos[origIdx]);
+                    const itemsDet = isOpen ? getGastoItemsDetail(c) : [];
+                    return `
                     <div class="swipe-wrap" id="gasto-wrap-${origIdx}" data-kind="gasto" data-id="${origIdx}">
                         <div class="swipe-bg">
                             <span class="swipe-bg-left"></span>
@@ -2409,16 +2594,33 @@
                         </div>
                         <div class="card">
                             <div class="item-top">
-                                <div>
+                                <div class="gasto-card-header" style="flex:1; min-width:0;" onclick="toggleGastoDetail(${origIdx})">
                                     <div class="item-cat">${String(c.Fecha).slice(0,10)} · ${c.Supermercado} · ${c.Tipo_Compra}</div>
-                                    <div class="item-name">${fmtMoney(c.Total_Pagado)}</div>
-                                    <div class="item-meta">Boleta: ${c.Boleta_Num || 'S/N'} · ${c.Origen || 'App'}</div>
+                                    <div class="item-name">${fmtMoney(c.Total_Pagado)} <span class="gasto-chevron ${isOpen ? 'open' : ''}">▾</span></div>
+                                    <div class="item-meta">Boleta: ${c.Boleta_Num || 'S/N'} · ${c.Origen || 'App'} · <span style="color:var(--accent); font-weight:700;">${isOpen ? 'Ocultar detalle' : 'Ver detalle'}</span></div>
                                 </div>
-                                <button type="button" class="trash-mini-btn" onclick="removeGastoWithUndo(${origIdx})" title="Eliminar boleta">${ICON_TRASH}</button>
+                                <button type="button" class="trash-mini-btn" onclick="event.stopPropagation(); removeGastoWithUndo(${origIdx})" title="Eliminar boleta">${ICON_TRASH}</button>
                             </div>
+                            ${isOpen ? `
+                                <div class="gasto-detail-box">
+                                    ${itemsDet.length ? itemsDet.map(d => `
+                                        <div class="gasto-detail-row">
+                                            <div>
+                                                <div class="gasto-detail-name">${d.cantidad} × ${d.producto} ${d.marca ? `<span class="brand-tag">${d.marca}</span>` : ''}</div>
+                                                <div class="gasto-detail-meta">${d.formato ? d.formato + ' · ' : ''}${fmtMoney(d.precioUnit)} c/u</div>
+                                            </div>
+                                            <div class="gasto-detail-price">${fmtMoney(d.subtotal)}</div>
+                                        </div>
+                                    `).join('') : `
+                                        <div class="gasto-detail-meta" style="padding:4px 0;">
+                                            Esta boleta importada desde Gmail solo registró el monto total (${fmtMoney(c.Total_Pagado)}). Las compras cerradas desde la app o boletas nuevas mostrarán aquí cada producto.
+                                        </div>
+                                    `}
+                                </div>
+                            ` : ''}
                         </div>
                     </div>
-                `).join('')}
+                `;}).join('')}
             `;
             bindSwipeGestures();
         } else if (state.tab === 'asesor') {
@@ -2502,8 +2704,19 @@
     const headerEl = document.getElementById('appHeader');
     let ptrStartY = 0;
 
+    let scrollTicking = false;
+    let isHeaderCompact = false;
     mainEl.addEventListener('scroll', () => {
-        headerEl.classList.toggle('compact', mainEl.scrollTop > 28);
+        if (scrollTicking) return;
+        scrollTicking = true;
+        requestAnimationFrame(() => {
+            const shouldCompact = mainEl.scrollTop > 32;
+            if (shouldCompact !== isHeaderCompact) {
+                isHeaderCompact = shouldCompact;
+                headerEl.classList.toggle('compact', shouldCompact);
+            }
+            scrollTicking = false;
+        });
     }, { passive: true });
 
     mainEl.addEventListener('touchstart', e => {
