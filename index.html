@@ -171,7 +171,7 @@
 
         header {
             background: var(--glass-bg);
-            backdrop-filter: blur(28px) saturate(200%); -webkit-backdrop-filter: blur(28px) saturate(200%);
+            backdrop-filter: blur(12px) saturate(165%); -webkit-backdrop-filter: blur(12px) saturate(165%);
             border-bottom: 1px solid var(--glass-edge); box-shadow: var(--glass-inset);
             padding: 12px 16px 10px 16px; padding-top: max(12px, env(safe-area-inset-top));
             flex-shrink: 0; z-index: 20; transition: padding 0.22s ease;
@@ -205,14 +205,21 @@
         .chips-row { display: flex; gap: 6px; overflow-x: auto; padding: 10px 16px 4px 16px; scrollbar-width: none; flex-shrink: 0; }
         .chips-row:empty { padding: 0; }
         .chips-row::-webkit-scrollbar { display: none; }
-        .chip { background: var(--glass-bg); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); color: var(--text-secondary); border: 1px solid var(--glass-border); box-shadow: var(--glass-inset); border-radius: 18px; padding: 6px 13px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+        .chip { background: var(--glass-bg);  color: var(--text-secondary); border: 1px solid var(--glass-border); box-shadow: var(--glass-inset); border-radius: 18px; padding: 6px 13px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
         .chip.active { background: var(--accent); color: #FFFFFF; border-color: transparent; font-weight: 700; box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 35%, transparent); }
 
         .ptr-pill { height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; transition: height 0.2s ease, opacity 0.2s ease; opacity: 0; }
         .ptr-pill.visible { height: 38px; opacity: 1; }
         .ptr-badge { background: var(--glass-strong); border: 1px solid var(--glass-border); padding: 5px 14px; border-radius: 18px; font-size: 0.74rem; font-weight: 700; color: var(--accent); box-shadow: var(--glass-shadow); }
 
-        .main-scroll { flex: 1; overflow-y: auto; padding: 10px 16px 124px 16px; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; transform: translateZ(0); }
+        .panels-host { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+        .tab-panel {
+            position: absolute; inset: 0;
+            overflow-y: auto; padding: 10px 16px 124px 16px;
+            -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain;
+            display: none; contain: layout style;
+        }
+        .tab-panel.active { display: block; }
         .view-fade { animation: viewFade 0.24s ease; }
         @keyframes viewFade { from { opacity: 0.45; } to { opacity: 1; } }
 
@@ -272,12 +279,12 @@
         .action-pill.done { background: var(--ok-bg); color: var(--ok-txt); box-shadow: none; }
         .action-pill.warn { background: var(--bad-bg); color: var(--bad-txt); box-shadow: none; }
 
-        .incart-section { margin-top: 16px; background: var(--incart-bg); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); border: 1px solid var(--incart-border); border-radius: 22px; padding: 6px; box-shadow: var(--glass-shadow), var(--glass-inset); }
+        .incart-section { margin-top: 16px; background: var(--incart-bg);  border: 1px solid var(--incart-border); border-radius: 22px; padding: 6px; box-shadow: var(--glass-shadow), var(--glass-inset); }
         .accordion-bar { width: 100%; border: none; border-radius: 16px; background: transparent; color: var(--incart-txt); padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; font-weight: 800; cursor: pointer; }
         .accordion-sub { font-weight: 800; display: flex; align-items: center; gap: 6px; }
         .incart-body { padding: 4px 4px 2px 4px; }
 
-        .ios-list { background: var(--glass-bg); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); border-radius: 20px; border: 1px solid var(--glass-border); overflow: hidden; margin-bottom: 14px; box-shadow: var(--glass-shadow), var(--glass-inset); }
+        .ios-list { background: var(--glass-bg);  border-radius: 20px; border: 1px solid var(--glass-border); overflow: hidden; margin-bottom: 14px; box-shadow: var(--glass-shadow), var(--glass-inset); }
         .ios-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 0.5px solid var(--separator); }
         .ios-row:last-child { border-bottom: none; }
         .ios-row-title { font-size: 0.94rem; font-weight: 600; }
@@ -311,8 +318,8 @@
             pointer-events: auto;
             width: 100%; max-width: 490px;
             background: var(--glass-dock);
-            backdrop-filter: blur(18px) saturate(180%);
-            -webkit-backdrop-filter: blur(18px) saturate(180%);
+            backdrop-filter: blur(12px) saturate(165%);
+            -webkit-backdrop-filter: blur(12px) saturate(165%);
             border: 1px solid var(--glass-border);
             box-shadow: var(--dock-shadow), var(--glass-inset);
             border-radius: 32px;
@@ -329,8 +336,6 @@
             top: 4px; bottom: 4px; left: 0;
             border-radius: 27px;
             background: var(--lens-bg);
-            backdrop-filter: saturate(145%) brightness(1.03);
-            -webkit-backdrop-filter: saturate(145%) brightness(1.03);
             border: 1.3px solid var(--lens-border);
             box-shadow: var(--lens-shadow);
             z-index: 4;
@@ -339,6 +344,7 @@
             transform: translate3d(0, 0, 0);
             backface-visibility: hidden;
             overflow: hidden;
+            transition: transform 0.36s cubic-bezier(0.22, 1.18, 0.36, 1);
         }
         .dock-lens::before {
             content: '';
@@ -358,6 +364,7 @@
             transition: background 0.35s ease;
         }
         .dock-lens.dragging {
+            transition: none;
             box-shadow:
                 0 14px 30px rgba(15, 23, 42, 0.22),
                 0 0 0 1px color-mix(in srgb, var(--accent) 28%, rgba(255,255,255,0.7)),
@@ -377,10 +384,11 @@
             font-size: 0.64rem; font-weight: 600;
             will-change: transform;
             transform-origin: center center;
-            transition: color 0.18s ease;
+            transform: translate3d(0, 0, 0) scale(1);
+            transition: transform 0.28s cubic-bezier(0.22, 1.15, 0.36, 1), color 0.18s ease;
         }
         .nav-content svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-        .nav-item.magnified .nav-content { color: var(--accent); font-weight: 800; }
+        .nav-item.magnified .nav-content { color: var(--accent); font-weight: 800; transform: translate3d(0, -1.2px, 0) scale(1.15); }
         .nav-item.magnified .nav-content svg { stroke-width: 2.35; }
 
         /* BOTTOM SHEETS LIQUID GLASS */
@@ -463,7 +471,7 @@
         .confirm-btn.danger { color: var(--bad-txt); font-weight: 800; }
         .confirm-btn:active { background: var(--bg-input); }
 
-        .toast { position: fixed; bottom: calc(96px + env(safe-area-inset-bottom)); left: 50%; transform: translate(-50%, 16px); opacity: 0; pointer-events: none; background: rgba(20, 22, 28, 0.9); color: #FFFFFF; backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); border: 1px solid rgba(255,255,255,0.16); padding: 10px 16px; border-radius: 26px; font-size: 0.82rem; font-weight: 600; z-index: 80; display: flex; align-items: center; gap: 12px; max-width: 92vw; box-shadow: 0 10px 28px rgba(0,0,0,0.34); transition: transform 0.26s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s ease; }
+        .toast { position: fixed; bottom: calc(96px + env(safe-area-inset-bottom)); left: 50%; transform: translate(-50%, 16px); opacity: 0; pointer-events: none; background: rgba(20, 22, 28, 0.9); color: #FFFFFF;  border: 1px solid rgba(255,255,255,0.16); padding: 10px 16px; border-radius: 26px; font-size: 0.82rem; font-weight: 600; z-index: 80; display: flex; align-items: center; gap: 12px; max-width: 92vw; box-shadow: 0 10px 28px rgba(0,0,0,0.34); transition: transform 0.26s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s ease; }
         .toast.show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
         .toast-undo { background: #FFCC00; color: #111827; border: none; border-radius: 14px; padding: 4px 11px; font-size: 0.75rem; font-weight: 800; cursor: pointer; }
     </style>
@@ -539,7 +547,7 @@
         <div class="search-row" id="searchRow">
             <div class="search-box">
                 <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                <input type="text" class="search-input" id="searchInput" placeholder="Buscar producto, marca o EAN..." oninput="renderCurrentTab(false)">
+                <input type="text" class="search-input" id="searchInput" placeholder="Buscar producto, marca o EAN..." oninput="markAllDirty(); renderCurrentTab(false)">
             </div>
             <button class="quick-icon-btn" onclick="openScannerModal()" title="Escanear código de barras">
                 <svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
@@ -550,7 +558,13 @@
 
     <div class="chips-row" id="chipsRow"></div>
     <div class="ptr-pill" id="ptrPill"><span class="ptr-badge">Actualizando...</span></div>
-    <main class="main-scroll" id="mainContent"></main>
+    <main class="panels-host" id="panelsHost">
+        <section class="tab-panel" id="panel-despensa"></section>
+        <section class="tab-panel active" id="panel-super"></section>
+        <section class="tab-panel" id="panel-gasto"></section>
+        <section class="tab-panel" id="panel-asesor"></section>
+        <section class="tab-panel" id="panel-boletas"></section>
+    </main>
 
     <div class="dock-wrap">
         <nav class="bottom-nav" id="bottomNav">
@@ -792,7 +806,7 @@
 
 <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbzyaKgzvM-2X9o1oVEKV-KTu_prIa7aPi4zxfXjvYp0un2HKJ06oPqX0NK0oyRF1btY1Q/exec';
-    const STORAGE_KEY = 'compras_hogar_liquid_v8';
+    const STORAGE_KEY = 'compras_hogar_liquid_v9';
     const AUTH_KEY_STORAGE = 'compras_hogar_family_key';
     const TAB_ORDER = ['despensa', 'super', 'gasto', 'asesor', 'boletas'];
 
@@ -1069,7 +1083,7 @@
         state.config.Mes_Activo = cleanMonth(state.config.Mes_Activo);
         saveLocalState();
         const sig = getStateSignature();
-        if (sig !== lastRenderedSig) renderCurrentTab(false);
+        if (sig !== lastRenderedSig) { markAllDirty(); renderCurrentTab(false); }
     }
 
     async function syncFromServer(manual = false) {
@@ -1111,7 +1125,7 @@
     function enqueueAction(payload, skipRender = false) {
         pauseAutoSync(6500);
         saveLocalState();
-        if (!skipRender) renderCurrentTab(false);
+        markAllDirty(); if (!skipRender) renderCurrentTab(false);
 
         payload.key = familyKey;
         if (payload.action === 'toggleCartItem' || payload.action === 'updateStock') {
@@ -1168,24 +1182,17 @@
     }
 
     /* ==============================================================
-       MOTOR FÍSICO LIQUID GLASS iOS (60FPS SIN REFLOWS EN CADA FRAME)
+       DOCK LIQUID GLASS 100% GPU (ANIMACIÓN NATIVA CSS SIN BUCLE JS)
        ============================================================== */
     const dockNav = document.getElementById('bottomNav');
     const dockLens = document.getElementById('dockLens');
     let dockPointerDown = false;
     let dockDragging = false;
     let dockStartX = 0;
-    let dockLastX = 0;
     let dockPressedTab = null;
     let dockHoverTab = null;
-
     let cachedDockGeo = null;
     let cachedNavItems = [];
-    let lensPos = 0;
-    let lensTarget = 0;
-    let lensVel = 0;
-    let lensRafId = null;
-    let lensLastTime = 0;
 
     function measureDockGeometry() {
         const rect = dockNav.getBoundingClientRect();
@@ -1197,7 +1204,7 @@
         if (!cachedNavItems.length) {
             cachedNavItems = TAB_ORDER.map(tab => {
                 const btn = document.getElementById('nav-' + tab);
-                return { btn, content: btn ? btn.querySelector('.nav-content') : null, isMag: false };
+                return { tab, btn };
             });
         }
         return cachedDockGeo;
@@ -1207,103 +1214,36 @@
         return cachedDockGeo || measureDockGeometry();
     }
 
-    function updateMagnifierWave(currentX, slotW, pad) {
-        const lensCenter = currentX + slotW * 0.5;
-        const invRange = 1 / (slotW * 0.92);
-        for (let idx = 0; idx < cachedNavItems.length; idx++) {
-            const item = cachedNavItems[idx];
-            if (!item || !item.btn) continue;
-            const btnCenter = pad + (idx + 0.5) * slotW;
-            const dist = Math.abs(lensCenter - btnCenter);
-            const rawProx = Math.max(0, 1 - dist * invRange);
-            const p = rawProx * rawProx * (3 - 2 * rawProx);
-
-            const scale = 1 + p * 0.15;
-            const liftY = -p * 1.2;
-            if (item.content) {
-                item.content.style.transform = `translate3d(0, ${liftY.toFixed(2)}px, 0) scale(${scale.toFixed(3)})`;
-            }
-            const shouldMag = p > 0.52;
-            if (item.isMag !== shouldMag) {
-                item.isMag = shouldMag;
-                item.btn.classList.toggle('magnified', shouldMag);
-            }
-        }
-    }
-
-    function runSpringFrame(ts) {
-        if (!lensLastTime) lensLastTime = ts;
-        const dt = Math.min(32, ts - lensLastTime) / 16.667;
-        lensLastTime = ts;
-
-        const { pad, slotW } = getDockGeometry();
-
-        if (dockDragging) {
-            const sx = 1.08 + Math.min(0.13, Math.abs(lensVel) * 0.009);
-            const sy = 1.11 - Math.min(0.05, Math.abs(lensVel) * 0.004);
-            dockLens.style.transform = `translate3d(${lensPos.toFixed(2)}px, 0, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
-            updateMagnifierWave(lensPos, slotW, pad);
-            lensVel *= 0.82;
-            lensRafId = requestAnimationFrame(runSpringFrame);
-            return;
-        }
-
-        const stiffness = 0.088;
-        const damping = 0.76;
-        const force = (lensTarget - lensPos) * stiffness;
-        lensVel = (lensVel + force * dt) * Math.pow(damping, dt);
-        lensPos += lensVel * dt;
-
-        const speed = Math.abs(lensVel);
-        const sx = 1 + Math.min(0.2, speed * 0.01);
-        const sy = 1 - Math.min(0.07, speed * 0.004);
-
-        dockLens.style.transform = `translate3d(${lensPos.toFixed(2)}px, 0, 0) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
-        updateMagnifierWave(lensPos, slotW, pad);
-
-        if (Math.abs(lensTarget - lensPos) < 0.25 && speed < 0.08) {
-            lensPos = lensTarget;
-            lensVel = 0;
-            dockLens.style.transform = `translate3d(${lensPos.toFixed(2)}px, 0, 0) scale(1, 1)`;
-            updateMagnifierWave(lensPos, slotW, pad);
-            lensRafId = null;
-            lensLastTime = 0;
-            return;
-        }
-        lensRafId = requestAnimationFrame(runSpringFrame);
-    }
-
-    function startSpringLoop() {
-        if (!lensRafId) {
-            lensLastTime = 0;
-            lensRafId = requestAnimationFrame(runSpringFrame);
+    function setActiveNavVisual(activeTab) {
+        for (let i = 0; i < cachedNavItems.length; i++) {
+            const it = cachedNavItems[i];
+            if (it && it.btn) it.btn.classList.toggle('magnified', it.tab === activeTab);
         }
     }
 
     function positionDockLens(tab, animate = true) {
         const idx = Math.max(0, TAB_ORDER.indexOf(tab));
         const { pad, slotW } = getDockGeometry();
-        lensTarget = pad + idx * slotW;
-
+        const targetX = pad + idx * slotW;
         if (!animate) {
-            if (lensRafId) { cancelAnimationFrame(lensRafId); lensRafId = null; }
-            lensPos = lensTarget;
-            lensVel = 0;
-            dockLens.style.transform = `translate3d(${lensPos.toFixed(2)}px, 0, 0) scale(1, 1)`;
-            updateMagnifierWave(lensPos, slotW, pad);
-            return;
+            dockLens.style.transition = 'none';
+            dockLens.style.transform = `translate3d(${targetX.toFixed(1)}px, 0, 0)`;
+            void dockLens.offsetWidth;
+            dockLens.style.transition = '';
+        } else {
+            dockLens.style.transform = `translate3d(${targetX.toFixed(1)}px, 0, 0)`;
         }
-        startSpringLoop();
+        setActiveNavVisual(tab);
     }
 
     function setupLiquidDock() {
+        measureDockGeometry();
         dockNav.addEventListener('pointerdown', e => {
             const btn = e.target.closest('.nav-item');
             if (!btn) return;
             dockPointerDown = true;
             dockDragging = false;
             dockStartX = e.clientX;
-            dockLastX = e.clientX;
             measureDockGeometry();
             dockPressedTab = btn.dataset.tab;
             dockHoverTab = dockPressedTab;
@@ -1312,25 +1252,23 @@
 
         dockNav.addEventListener('pointermove', e => {
             if (!dockPointerDown) return;
-            if (!dockDragging && Math.abs(e.clientX - dockStartX) > 8) {
+            if (!dockDragging && Math.abs(e.clientX - dockStartX) > 10) {
                 dockDragging = true;
                 dockLens.classList.add('dragging');
                 haptic(8);
-                startSpringLoop();
             }
             if (!dockDragging) return;
 
-            const geo = getDockGeometry(); const rect = { left: geo.left, width: geo.width }; const pad = geo.pad; const slotW = geo.slotW;
-            lensVel = Math.max(-28, Math.min(28, e.clientX - dockLastX));
-            dockLastX = e.clientX;
+            const geo = getDockGeometry();
+            const rawX = e.clientX - geo.left - geo.slotW / 2;
+            const clampedX = Math.max(geo.pad, Math.min(geo.width - geo.pad - geo.slotW, rawX));
+            dockLens.style.transform = `translate3d(${clampedX.toFixed(1)}px, 0, 0) scale(1.08, 1.1)`;
 
-            const rawX = e.clientX - rect.left - slotW / 2;
-            lensPos = Math.max(pad, Math.min(rect.width - pad - slotW, rawX));
-
-            const idx = Math.max(0, Math.min(TAB_ORDER.length - 1, Math.floor((e.clientX - rect.left - pad) / slotW)));
+            const idx = Math.max(0, Math.min(TAB_ORDER.length - 1, Math.floor((e.clientX - geo.left - geo.pad) / geo.slotW)));
             const hovered = TAB_ORDER[idx];
             if (hovered !== dockHoverTab) {
                 dockHoverTab = hovered;
+                setActiveNavVisual(hovered);
                 haptic(6);
             }
         });
@@ -1356,14 +1294,22 @@
         window.addEventListener('resize', () => { measureDockGeometry(); positionDockLens(state.tab, false); });
     }
 
+    const dirtyTabs = { despensa: true, super: true, gasto: true, asesor: true, boletas: true };
+    function markAllDirty() {
+        dirtyTabs.despensa = dirtyTabs.super = dirtyTabs.gasto = dirtyTabs.asesor = dirtyTabs.boletas = true;
+    }
+
     function switchTab(tab, animate = true) {
         if (animate) haptic(10);
         state.tab = tab;
-        state.chip = 'Todos';
 
-        TAB_ORDER.forEach(t => document.body.classList.remove('tab-' + t));
-        document.body.classList.add('tab-' + tab);
+        // 1. Dispara primero la animación GPU del cristal y cambia el panel visible al instante (0 ms de bloqueo)
         positionDockLens(tab, animate);
+        TAB_ORDER.forEach(t => {
+            document.body.classList.toggle('tab-' + t, t === tab);
+            const p = document.getElementById('panel-' + t);
+            if (p) p.classList.toggle('active', t === tab);
+        });
 
         const titles = {
             despensa: 'Despensa',
@@ -1374,9 +1320,18 @@
         };
         document.getElementById('headerTitle').innerText = titles[tab] || 'Compras Hogar';
         document.getElementById('searchRow').style.display = (tab === 'despensa' || tab === 'super' || tab === 'asesor') ? 'flex' : 'none';
-        document.getElementById('appHeader').classList.remove('compact');
+        const activePanel = document.getElementById('panel-' + tab);
+        document.getElementById('appHeader').classList.toggle('compact', activePanel ? activePanel.scrollTop > 32 : false);
         renderChips();
-        renderCurrentTab(animate);
+
+        // 2. Solo renderiza si esa pestaña tuvo cambios pendientes (y sin bloquear el inicio del vuelo del cristal)
+        if (dirtyTabs[tab]) {
+            if (animate) {
+                requestAnimationFrame(() => renderCurrentTab(false));
+            } else {
+                renderCurrentTab(false);
+            }
+        }
     }
 
     function renderChips() {
@@ -1389,7 +1344,7 @@
         }
     }
 
-    function setChip(c) { haptic(8); state.chip = c; renderChips(); renderCurrentTab(false); }
+    function setChip(c) { haptic(8); state.chip = c; dirtyTabs.despensa = true; renderChips(); renderCurrentTab(false); }
 
     function getCartStats() {
         let inCartTotal = 0, inCartItems = 0, pendingTotal = 0;
@@ -1536,6 +1491,7 @@
     function toggleGastoDetail(gIdx) {
         haptic(8);
         state.expandedGastos[gIdx] = !state.expandedGastos[gIdx];
+        dirtyTabs.gasto = true;
         renderCurrentTab(false);
     }
 
@@ -1644,11 +1600,13 @@
     function toggleCartAccordion() {
         haptic(8);
         state.cartExpanded = !state.cartExpanded;
+        dirtyTabs.super = true;
         renderCurrentTab(false);
     }
 
     function bindSwipeGestures() {
-        document.querySelectorAll('.swipe-wrap').forEach(wrap => {
+        const activeP = document.getElementById('panel-' + state.tab);
+        (activeP || document).querySelectorAll('.swipe-wrap').forEach(wrap => {
             const card = wrap.querySelector('.card');
             const bg = wrap.querySelector('.swipe-bg');
             const kind = wrap.dataset.kind || 'list';
@@ -2452,15 +2410,11 @@
     }
 
     function renderCurrentTab(animateTab = false) {
-        const container = document.getElementById('mainContent');
+        const container = document.getElementById('panel-' + state.tab);
+        if (!container) return;
         const prevScroll = container.scrollTop;
         const q = getQueryFilter();
-
-        if (animateTab) {
-            container.classList.remove('view-fade');
-            void container.offsetWidth;
-            container.classList.add('view-fade');
-        }
+        dirtyTabs[state.tab] = false;
 
         if (state.tab === 'despensa') {
             const list = state.inventario.filter(item => {
@@ -2700,42 +2654,43 @@
         lastRenderedSig = getStateSignature();
     }
 
-    const mainEl = document.getElementById('mainContent');
     const headerEl = document.getElementById('appHeader');
     let ptrStartY = 0;
-
     let scrollTicking = false;
     let isHeaderCompact = false;
-    mainEl.addEventListener('scroll', () => {
-        if (scrollTicking) return;
-        scrollTicking = true;
-        requestAnimationFrame(() => {
-            const shouldCompact = mainEl.scrollTop > 32;
-            if (shouldCompact !== isHeaderCompact) {
-                isHeaderCompact = shouldCompact;
-                headerEl.classList.toggle('compact', shouldCompact);
+
+    document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.addEventListener('scroll', () => {
+            if (!panel.classList.contains('active') || scrollTicking) return;
+            scrollTicking = true;
+            requestAnimationFrame(() => {
+                const shouldCompact = panel.scrollTop > 32;
+                if (shouldCompact !== isHeaderCompact) {
+                    isHeaderCompact = shouldCompact;
+                    headerEl.classList.toggle('compact', shouldCompact);
+                }
+                scrollTicking = false;
+            });
+        }, { passive: true });
+
+        panel.addEventListener('touchstart', e => {
+            if (panel.scrollTop <= 0) ptrStartY = e.touches[0].clientY;
+            else ptrStartY = 0;
+        }, { passive: true });
+
+        panel.addEventListener('touchmove', e => {
+            if (!ptrStartY) return;
+            const diff = e.touches[0].clientY - ptrStartY;
+            if (diff > 65 && panel.scrollTop <= 0) document.getElementById('ptrPill').classList.add('visible');
+        }, { passive: true });
+
+        panel.addEventListener('touchend', () => {
+            if (document.getElementById('ptrPill').classList.contains('visible')) {
+                haptic(12);
+                syncFromServer(true);
             }
-            scrollTicking = false;
+            ptrStartY = 0;
         });
-    }, { passive: true });
-
-    mainEl.addEventListener('touchstart', e => {
-        if (mainEl.scrollTop <= 0) ptrStartY = e.touches[0].clientY;
-        else ptrStartY = 0;
-    }, { passive: true });
-
-    mainEl.addEventListener('touchmove', e => {
-        if (!ptrStartY) return;
-        const diff = e.touches[0].clientY - ptrStartY;
-        if (diff > 65 && mainEl.scrollTop <= 0) document.getElementById('ptrPill').classList.add('visible');
-    }, { passive: true });
-
-    mainEl.addEventListener('touchend', () => {
-        if (document.getElementById('ptrPill').classList.contains('visible')) {
-            haptic(12);
-            syncFromServer(true);
-        }
-        ptrStartY = 0;
     });
 
     document.getElementById('userBtn').innerText = state.user;
@@ -2745,7 +2700,7 @@
     if (!familyKey) {
         showAuthScreen('');
     } else {
-        if (loadLocalState()) renderCurrentTab(false);
+        if (loadLocalState()) { markAllDirty(); renderCurrentTab(false); }
         syncFromServer(false);
     }
     setInterval(() => { if (familyKey) syncFromServer(false); }, 7000);
