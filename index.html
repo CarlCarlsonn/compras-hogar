@@ -21,13 +21,13 @@
             --mesh-3: rgba(175, 82, 222, 0.08);
 
             /* Superficies Liquid Glass (Modo Claro) */
-            --glass-bg: rgba(255, 255, 255, 0.68);
+            --glass-bg: rgba(255, 255, 255, 0.94);
             --glass-strong: rgba(255, 255, 255, 0.88);
-            --glass-dock: rgba(246, 249, 255, 0.64);
+            --glass-dock: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(240, 246, 255, 0.95) 100%);
             --glass-border: rgba(255, 255, 255, 0.88);
             --glass-edge: rgba(0, 0, 0, 0.06);
             --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(255, 255, 255, 0.35);
-            --glass-shadow: 0 3px 12px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+            --glass-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
             --dock-shadow: 0 16px 40px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.07);
 
             /* Lente Liquid Glass iOS (borde prismático + centro cristalino) */
@@ -71,13 +71,13 @@
 
         body.dark-mode {
             --bg-base: #07090E;
-            --glass-bg: rgba(28, 30, 38, 0.58);
+            --glass-bg: rgba(28, 31, 41, 0.94);
             --glass-strong: rgba(26, 28, 36, 0.88);
-            --glass-dock: rgba(20, 22, 30, 0.66);
+            --glass-dock: linear-gradient(180deg, rgba(30, 33, 45, 0.90) 0%, rgba(19, 21, 30, 0.96) 100%);
             --glass-border: rgba(255, 255, 255, 0.16);
             --glass-edge: rgba(255, 255, 255, 0.08);
             --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
-            --glass-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+            --glass-shadow: 0 2px 10px rgba(0, 0, 0, 0.26);
             --dock-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
 
             --lens-bg: radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0.01) 72%, rgba(255, 255, 255, 0.14) 100%);
@@ -128,12 +128,8 @@
 
         .ambient-bg {
             position: fixed; inset: 0; z-index: 0; pointer-events: none;
-            background:
-                radial-gradient(circle at 12% 8%, var(--mesh-1) 0%, transparent 48%),
-                radial-gradient(circle at 88% 18%, var(--mesh-2) 0%, transparent 45%),
-                radial-gradient(circle at 50% 92%, var(--mesh-3) 0%, transparent 50%),
-                var(--bg-base);
-            transform: translateZ(0); contain: strict;
+            background: linear-gradient(165deg, var(--mesh-1) 0%, var(--bg-base) 42%, var(--bg-base) 100%);
+            contain: strict;
         }
 
         /* PANTALLA DE ACCESO FAMILIAR LIQUID GLASS */
@@ -243,7 +239,7 @@
         .swipe-bg.dir-right { background: linear-gradient(90deg, #34C759 0%, transparent 65%); }
         .swipe-bg.dir-right .swipe-bg-left { opacity: 1; }
 
-        .card { position: relative; z-index: 2; background: var(--glass-bg); border-radius: 20px; padding: 14px 15px; border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow), var(--glass-inset); touch-action: pan-y; contain: layout style; }
+        .card { position: relative; z-index: 2; background: var(--glass-bg); border-radius: 20px; padding: 14px 15px; border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); touch-action: pan-y; contain: layout style paint; }
         .card.standalone { margin-bottom: 10px; content-visibility: auto; contain-intrinsic-size: auto 136px; }
         .card.in-cart-card { background: var(--incart-card-bg); border: 1px solid var(--incart-border); }
 
@@ -315,9 +311,7 @@
             pointer-events: auto;
             width: 100%; max-width: 490px;
             background: var(--glass-dock);
-            backdrop-filter: blur(8px) saturate(155%);
-            -webkit-backdrop-filter: blur(8px) saturate(155%);
-            border: 1px solid var(--glass-border);
+            border: 1.2px solid var(--glass-border);
             box-shadow: var(--dock-shadow), var(--glass-inset);
             border-radius: 32px;
             display: grid; grid-template-columns: repeat(5, 1fr);
@@ -803,7 +797,7 @@
 
 <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbzyaKgzvM-2X9o1oVEKV-KTu_prIa7aPi4zxfXjvYp0un2HKJ06oPqX0NK0oyRF1btY1Q/exec';
-    const STORAGE_KEY = 'compras_hogar_liquid_v10';
+    const STORAGE_KEY = 'compras_hogar_liquid_v11';
     const AUTH_KEY_STORAGE = 'compras_hogar_family_key';
     const TAB_ORDER = ['despensa', 'super', 'gasto', 'asesor', 'boletas'];
 
@@ -1042,11 +1036,17 @@
     function openModal(id) { document.getElementById(id).classList.add('open'); }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
+    let _saveTimer = null;
     function saveLocalState() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            inventario: state.inventario, lista: state.lista,
-            gastos: state.gastos, historial: state.historial, config: state.config
-        }));
+        clearTimeout(_saveTimer);
+        _saveTimer = setTimeout(() => {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    inventario: state.inventario, lista: state.lista,
+                    gastos: state.gastos, historial: state.historial, config: state.config
+                }));
+            } catch (e) {}
+        }, 350);
     }
 
     function loadLocalState() {
@@ -1220,7 +1220,7 @@
         }
     }
 
-    /* Animación GPU pura con rebote elástico de extremo a extremo (0 JS por frame) */
+    /* Animación GPU pura con viaje apreciable y rebote elástico real de extremo a extremo */
     function positionDockLens(tab, animate = true) {
         const idx = Math.max(0, TAB_ORDER.indexOf(tab));
         const { pad, slotW } = getDockGeometry();
@@ -1243,23 +1243,28 @@
 
         const dir = Math.sign(dist);
         const absDist = Math.abs(dist);
-        const midX = fromX + dist * 0.52;
-        const overshoot = Math.min(11, Math.max(4, absDist * 0.055));
-        const overX = targetX + dir * overshoot;
-        const backX = targetX - dir * (overshoot * 0.28);
-        const stretchX = Math.min(1.28, 1.09 + absDist / 520);
-        const stretchY = Math.max(0.87, 0.96 - absDist / 2600);
-        const duration = Math.min(460, Math.max(300, 260 + absDist * 0.45));
+        const hops = Math.max(1, Math.round(absDist / Math.max(1, slotW)));
+
+        // Viaje fluido y apreciable (440ms adyacente -> 660ms de extremo a extremo)
+        const duration = Math.min(660, 390 + hops * 68);
+        const midX = fromX + dist * 0.56;
+        // Rebote bien marcado al llegar al extremo, sin salirse del borde del dock
+        const maxOver = Math.min(16, 6 + hops * 2.5);
+        const overX = Math.max(pad - 3, Math.min(pad + slotW * (TAB_ORDER.length - 1) + 3, targetX + dir * maxOver));
+        const backX = targetX - dir * (maxOver * 0.38);
+        const settleX = targetX + dir * (maxOver * 0.12);
+        const stretchX = Math.min(1.28, 1.12 + hops * 0.04);
+        const stretchY = Math.max(0.86, 0.94 - hops * 0.02);
 
         activeLensAnim = dockLens.animate([
-            { transform: `translate3d(${fromX.toFixed(1)}px, 0, 0) scale(1, 1)` },
-            { transform: `translate3d(${midX.toFixed(1)}px, 0, 0) scale(${stretchX.toFixed(3)}, ${stretchY.toFixed(3)})`, offset: 0.42 },
-            { transform: `translate3d(${overX.toFixed(1)}px, 0, 0) scale(0.95, 1.06)`, offset: 0.72 },
-            { transform: `translate3d(${backX.toFixed(1)}px, 0, 0) scale(1.02, 0.99)`, offset: 0.88 },
+            { transform: `translate3d(${fromX.toFixed(1)}px, 0, 0) scale(1, 1)`, easing: 'cubic-bezier(0.35, 0, 0.25, 1)' },
+            { transform: `translate3d(${midX.toFixed(1)}px, 0, 0) scale(${stretchX.toFixed(3)}, ${stretchY.toFixed(3)})`, offset: 0.42, easing: 'cubic-bezier(0.2, 0.85, 0.32, 1)' },
+            { transform: `translate3d(${overX.toFixed(1)}px, 0, 0) scale(0.92, 1.09)`, offset: 0.68, easing: 'ease-in-out' },
+            { transform: `translate3d(${backX.toFixed(1)}px, 0, 0) scale(1.04, 0.97)`, offset: 0.84, easing: 'ease-in-out' },
+            { transform: `translate3d(${settleX.toFixed(1)}px, 0, 0) scale(0.99, 1.01)`, offset: 0.93, easing: 'ease-out' },
             { transform: `translate3d(${targetX.toFixed(1)}px, 0, 0) scale(1, 1)` }
         ], {
             duration,
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
             fill: 'forwards'
         });
 
@@ -1358,10 +1363,10 @@
         
         renderChips();
 
-        // 2. Solo renderiza si esa pestaña tuvo cambios pendientes (y sin bloquear el inicio del vuelo del cristal)
+        // 2. Solo renderiza si esa pestaña tuvo cambios pendientes
         if (dirtyTabs[tab]) {
             if (animate) {
-                requestAnimationFrame(() => renderCurrentTab(false));
+                requestAnimationFrame(() => requestAnimationFrame(() => renderCurrentTab(false)));
             } else {
                 renderCurrentTab(false);
             }
@@ -1677,11 +1682,14 @@
                 if (!swiping) { startX = 0; return; }
                 card.style.transition = 'transform 0.25s cubic-bezier(0.32, 0.72, 0, 1)';
                 if (dx < -85) {
-                    card.style.transform = 'translateX(-110%)';
-                    setTimeout(() => {
-                        if (kind === 'gasto') removeGastoWithUndo(Number(idVal));
-                        else removeCartItemWithUndo(idVal);
-                    }, 140);
+                    if (kind === 'gasto') {
+                        card.style.transform = 'translateX(0)';
+                        bg.classList.remove('dir-left');
+                        removeGastoWithUndo(Number(idVal));
+                    } else {
+                        card.style.transform = 'translateX(-110%)';
+                        setTimeout(() => removeCartItemWithUndo(idVal), 140);
+                    }
                 } else if (dx > 85 && kind === 'list') {
                     card.style.transform = 'translateX(0)';
                     bg.classList.remove('dir-right');
@@ -2721,7 +2729,7 @@
         if (loadLocalState()) { markAllDirty(); renderCurrentTab(false); }
         syncFromServer(false);
     }
-    setInterval(() => { if (familyKey) syncFromServer(false); }, 7000);
+    setInterval(() => { if (familyKey && document.visibilityState === 'visible') syncFromServer(false); }, 20000);
 </script>
 </body>
 </html>
